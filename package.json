@@ -14,6 +14,10 @@
   "bugs": {
     "url": "https://github.com/commercecomputing/homebridge-lightwave-trv/issues"
   },
+  "funding": {
+    "type": "paypal",
+    "url": "https://www.paypal.me/PatrickMcMahon"
+  },
   "keywords": [
     "homebridge-plugin",
     "supports-hap",

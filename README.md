@@ -75,3 +75,7 @@ Restart Homebridge. Your TRVs appear in the Home app as thermostats.
 - **New devices:** after pairing a new TRV in the Lightwave app, restart Homebridge to add it.
 - **Native HomeKit:** if the Link Plus already shows these TRVs in the Home app, you'll get duplicates. Hide one set, or remove the hub's own HomeKit pairing.
 - This is unofficial and not affiliated with Lightwave.
+
+## Support this plugin
+
+If this plugin is useful to you, you can buy me a coffee via [PayPal](https://www.paypal.me/PatrickMcMahon). Thank you!
