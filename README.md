@@ -74,5 +74,4 @@ Restart Homebridge. Your TRVs appear in the Home app as thermostats.
 - **Room names:** at startup the log says which room each TRV is in. The Home app keeps the name an accessory had when it was first added, so if names change later, remove the TRVs under Homebridge **Settings > Remove Single Cached Accessory** and restart (this also removes them from scenes and automations), or rename them in the Home app.
 - **New devices:** after pairing a new TRV in the Lightwave app, restart Homebridge to add it.
 - **Native HomeKit:** if the Link Plus already shows these TRVs in the Home app, you'll get duplicates. Hide one set, or remove the hub's own HomeKit pairing.
-- Lightwave reports temperatures in tenths of a degree. If yours look 10× off, please report it.
 - This is unofficial and not affiliated with Lightwave.
