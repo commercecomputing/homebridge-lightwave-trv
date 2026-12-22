@@ -1,7 +1,7 @@
 {
   "name": "homebridge-lightwave-trv",
   "displayName": "Lightwave TRV",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Homebridge plugin that adds Lightwave (Link Plus) radiator valves and thermostats to Apple HomeKit.",
   "main": "index.js",
   "license": "MIT",
@@ -16,6 +16,7 @@
   },
   "keywords": [
     "homebridge-plugin",
+    "supports-hap",
     "lightwave",
     "lightwaverf",
     "trv",

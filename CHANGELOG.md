@@ -2,6 +2,11 @@
 
 All notable changes to this plugin are listed here.
 
+## 1.2.2
+
+- Settings: required fields are now declared the standard JSON Schema way, so the settings form validates correctly.
+- Declares HomeKit (HAP) support in the package keywords.
+
 ## 1.2.1
 
 - Supports the current Node.js LTS versions: 22, 24 and 26.

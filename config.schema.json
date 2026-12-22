@@ -9,18 +9,15 @@
       "name": {
         "title": "Name",
         "type": "string",
-        "default": "Lightwave TRV",
-        "required": true
+        "default": "Lightwave TRV"
       },
       "apiToken": {
         "title": "API token (called 'basic' or 'API token' in the Lightwave app)",
-        "type": "string",
-        "required": true
+        "type": "string"
       },
       "refreshToken": {
         "title": "Refresh token",
-        "type": "string",
-        "required": true
+        "type": "string"
       },
       "includeRoomName": {
         "title": "Add the Lightwave room name to each TRV's name",
@@ -77,6 +74,11 @@
         "type": "boolean",
         "default": false
       }
-    }
+    },
+    "required": [
+      "name",
+      "apiToken",
+      "refreshToken"
+    ]
   }
 }
