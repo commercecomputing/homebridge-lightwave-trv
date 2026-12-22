@@ -5,6 +5,15 @@
   "description": "Homebridge plugin that adds Lightwave (Link Plus) radiator valves and thermostats to Apple HomeKit.",
   "main": "index.js",
   "license": "MIT",
+  "author": "commercecomputing",
+  "homepage": "https://github.com/commercecomputing/homebridge-lightwave-trv#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/commercecomputing/homebridge-lightwave-trv.git"
+  },
+  "bugs": {
+    "url": "https://github.com/commercecomputing/homebridge-lightwave-trv/issues"
+  },
   "keywords": [
     "homebridge-plugin",
     "lightwave",
