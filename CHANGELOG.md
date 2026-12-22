@@ -2,6 +2,10 @@
 
 All notable changes to this plugin are listed here.
 
+## 1.2.3
+
+- Adds a PayPal donation link (shown as the donate button in the Homebridge UI and in the README).
+
 ## 1.2.2
 
 - Settings: required fields are now declared the standard JSON Schema way, so the settings form validates correctly.
