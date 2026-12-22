@@ -292,7 +292,7 @@ class LightwaveTRVPlatform {
     this.devices = new Map(); // UUID -> ThermostatAccessory
 
     if (!this.config.apiToken || !this.config.refreshToken) {
-      log.error('Add your Lightwave API token and refresh token in the plugin settings, then restart Homebridge.');
+      log.info('Not set up yet: add your Lightwave API token and refresh token in the plugin settings, then restart Homebridge.');
       return;
     }
 

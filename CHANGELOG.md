@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this plugin are listed here.
+
+## 1.2.1
+
+- Supports the current Node.js LTS versions: 22, 24 and 26.
+- If the plugin hasn't been set up yet, it now logs a short note instead of an error and stays idle until you add your tokens.
+- Added this changelog.
+
+## 1.2.0
+
+- Looks up each TRV's room from its Lightwave group, so a TRV called "Radiator" in the Kitchen shows as "Kitchen Radiator".
+- More detail in the log when `debug` is turned on.
+
+## 1.1.0
+
+- Adds the Lightwave room name to each TRV's name (`includeRoomName`, on by default).
+- New `debug` setting that logs the raw Lightwave details for each TRV at startup.
+
+## 1.0.0
+
+- First release. Lightwave Link Plus thermostats and radiator valves (TRVs) appear in HomeKit as thermostats, with current and target temperature, Heat/Off, heating status and battery level.
