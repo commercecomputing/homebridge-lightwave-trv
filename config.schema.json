@@ -1,0 +1,82 @@
+{
+  "pluginAlias": "LightwaveTRV",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "In the Lightwave app (or my.lightwaverf.com) go to Settings > API Integration > Get Token, then paste both tokens below.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Lightwave TRV",
+        "required": true
+      },
+      "apiToken": {
+        "title": "API token (called 'basic' or 'API token' in the Lightwave app)",
+        "type": "string",
+        "required": true
+      },
+      "refreshToken": {
+        "title": "Refresh token",
+        "type": "string",
+        "required": true
+      },
+      "includeRoomName": {
+        "title": "Add the Lightwave room name to each TRV's name",
+        "description": "For example 'TRV' in room 'Bedroom' becomes 'Bedroom TRV'.",
+        "type": "boolean",
+        "default": true
+      },
+      "pollInterval": {
+        "title": "Check for changes every (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 30,
+        "maximum": 600
+      },
+      "minTemperature": {
+        "title": "Lowest temperature (°C)",
+        "type": "number",
+        "default": 5,
+        "minimum": 0,
+        "maximum": 15
+      },
+      "maxTemperature": {
+        "title": "Highest temperature (°C)",
+        "type": "number",
+        "default": 30,
+        "minimum": 20,
+        "maximum": 40
+      },
+      "offTemperature": {
+        "title": "Temperature used for 'Off' (°C)",
+        "description": "Choosing Off in the Home app sets the valve to this temperature. Defaults to the lowest temperature.",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 15
+      },
+      "defaultTemperature": {
+        "title": "Temperature used when turning back on (°C)",
+        "description": "Used only if no earlier temperature is known.",
+        "type": "number",
+        "default": 20,
+        "minimum": 10,
+        "maximum": 30
+      },
+      "exclude": {
+        "title": "Devices to hide from HomeKit",
+        "description": "Names exactly as they appear in the Lightwave app.",
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "debug": {
+        "title": "Log Lightwave device details at startup (for troubleshooting)",
+        "type": "boolean",
+        "default": false
+      }
+    }
+  }
+}
