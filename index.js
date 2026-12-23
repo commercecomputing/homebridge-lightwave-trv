@@ -16,6 +16,9 @@ const AUTH_URL = 'https://auth.lightwaverf.com/token';
 const API_URL = 'https://publicapi.lightwaverf.com/v1/';
 const READ_BATCH_SIZE = 150;
 const REQUEST_TIMEOUT_MS = 15000;
+const REDISCOVER_MS = 60 * 60 * 1000; // re-read the device list hourly
+const REMOVE_AFTER_SCANS = 3; // a TRV must be missing from this many checks…
+const REMOVE_AFTER_MS = 24 * 60 * 60 * 1000; // …over at least this long before removal
 
 module.exports = (api) => {
   api.registerPlatform(PLUGIN_NAME, PLATFORM_NAME, LightwaveTRVPlatform);
@@ -305,7 +308,10 @@ class LightwaveTRVPlatform {
     this.pollMs = clamp(Number(this.config.pollInterval) || 60, 30, 600) * 1000;
 
     api.on('didFinishLaunching', () => this.start());
-    api.on('shutdown', () => clearTimeout(this.timer));
+    api.on('shutdown', () => {
+      clearTimeout(this.timer);
+      clearTimeout(this.rediscoverTimer);
+    });
   }
 
   configureAccessory(accessory) {
@@ -321,25 +327,41 @@ class LightwaveTRVPlatform {
       return;
     }
     this.poll();
+    this.scheduleRediscover();
+  }
+
+  // Looks for new, renamed or removed TRVs once an hour, so changes in the
+  // Lightwave app show up without restarting Homebridge.
+  scheduleRediscover() {
+    this.rediscoverTimer = setTimeout(async () => {
+      try {
+        await this.discover();
+      } catch (e) {
+        this.log.warn(`Could not refresh the device list from Lightwave: ${e.message}`);
+      }
+      this.scheduleRediscover();
+    }, REDISCOVER_MS);
   }
 
   async discover() {
     const thermostats = await this.client.getThermostats(Boolean(this.config.debug));
     const exclude = new Set((this.config.exclude || []).map((n) => String(n).trim().toLowerCase()));
     const seen = new Set();
+    const excluded = new Set();
 
     for (const t of thermostats) {
       t.displayName = displayName(t, this.config);
+      const uuid = this.api.hap.uuid.generate(`lightwave-trv:${t.id}`);
       if (exclude.has(t.name.toLowerCase()) || exclude.has(t.displayName.toLowerCase())) {
-        this.log.info(`Skipping "${t.displayName}" (excluded in settings).`);
+        excluded.add(uuid);
         continue;
       }
-      this.log.info(t.room
-        ? `"${t.name}" is in room "${t.room}" -> shown as "${t.displayName}".`
-        : `"${t.name}": Lightwave sent no room name.`);
-
-      const uuid = this.api.hap.uuid.generate(`lightwave-trv:${t.id}`);
       seen.add(uuid);
+      if (!this.discoveredOnce) {
+        this.log.info(t.room
+          ? `"${t.name}" is in room "${t.room}" -> shown as "${t.displayName}".`
+          : `"${t.name}": Lightwave sent no room name.`);
+      }
 
       let accessory = this.cachedAccessories.get(uuid);
       if (!accessory) {
@@ -349,27 +371,67 @@ class LightwaveTRVPlatform {
         this.api.registerPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, [accessory]);
         this.cachedAccessories.set(uuid, accessory);
         this.log.info(`Added "${t.displayName}".`);
-      } else {
-        if (accessory.displayName !== t.displayName && typeof accessory.updateDisplayName === 'function') {
-          this.log.info(`Renaming "${accessory.displayName}" to "${t.displayName}".`);
-          accessory.updateDisplayName(t.displayName);
+        continue;
+      }
+
+      if (accessory.context.missingSince) {
+        this.log.info(`"${t.displayName}" is back in Lightwave.`);
+        delete accessory.context.missingSince;
+        delete accessory.context.missedScans;
+      }
+      if (accessory.displayName !== t.displayName && typeof accessory.updateDisplayName === 'function') {
+        this.log.info(`Renaming "${accessory.displayName}" to "${t.displayName}".`);
+        accessory.updateDisplayName(t.displayName);
+      }
+      const known = this.devices.get(uuid);
+      const sameFeatures = known && JSON.stringify(known.features) === JSON.stringify(t.features);
+      accessory.context.device = t;
+      if (!sameFeatures) this.devices.set(uuid, new ThermostatAccessory(this, accessory, t));
+      else known.device = t;
+      this.api.updatePlatformAccessories([accessory]);
+    }
+
+    // Excluded in settings: the user asked for these to go, so remove them now.
+    const toRemove = [...this.cachedAccessories.values()].filter((a) => excluded.has(a.UUID));
+    for (const a of toRemove) this.log.info(`Removing "${a.displayName}" (excluded in settings).`);
+
+    // Missing from Lightwave's answer: don't remove straight away, because a
+    // short Lightwave outage can return an empty or partial list. Remove only
+    // after several hourly checks over at least a day.
+    const missing = [...this.cachedAccessories.values()].filter((a) => !seen.has(a.UUID) && !excluded.has(a.UUID));
+    if (missing.length && seen.size === 0) {
+      this.log.warn(`Lightwave returned no TRVs; keeping all ${missing.length} in HomeKit and checking again later.`);
+    } else {
+      for (const a of missing) {
+        a.context.missingSince = a.context.missingSince || Date.now();
+        a.context.missedScans = (a.context.missedScans || 0) + 1;
+        const missingFor = Date.now() - a.context.missingSince;
+        if (a.context.missedScans >= REMOVE_AFTER_SCANS && missingFor >= REMOVE_AFTER_MS) {
+          this.log.info(`Removing "${a.displayName}": not in Lightwave for ${Math.round(missingFor / 3600000)} hours.`);
+          toRemove.push(a);
+        } else {
+          this.log.warn(`"${a.displayName}" wasn't in Lightwave's device list (check ${a.context.missedScans}); keeping it in HomeKit for now.`);
+          this.api.updatePlatformAccessories([a]);
+          // Keep it working with its last known details in case Lightwave still answers for it.
+          if (!this.devices.has(a.UUID) && a.context.device && a.context.device.features) {
+            const d = a.context.device;
+            d.displayName = d.displayName || a.displayName;
+            this.devices.set(a.UUID, new ThermostatAccessory(this, a, d));
+          }
         }
-        accessory.context.device = t;
-        this.devices.set(uuid, new ThermostatAccessory(this, accessory, t));
-        this.api.updatePlatformAccessories([accessory]);
       }
     }
 
-    const stale = [...this.cachedAccessories.values()].filter((a) => !seen.has(a.UUID));
-    if (stale.length) {
-      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, stale);
-      for (const a of stale) {
+    if (toRemove.length) {
+      this.api.unregisterPlatformAccessories(PLUGIN_NAME, PLATFORM_NAME, toRemove);
+      for (const a of toRemove) {
         this.cachedAccessories.delete(a.UUID);
-        this.log.info(`Removed "${a.displayName}" (no longer in Lightwave or excluded).`);
+        this.devices.delete(a.UUID);
       }
     }
 
-    this.log.info(`Found ${this.devices.size} Lightwave thermostat(s) / TRV(s).`);
+    if (!this.discoveredOnce) this.log.info(`Found ${seen.size} Lightwave thermostat(s) / TRV(s).`);
+    this.discoveredOnce = true;
   }
 
   async poll() {

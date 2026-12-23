@@ -2,6 +2,12 @@
 
 All notable changes to this plugin are listed here.
 
+## 1.2.4
+
+- A TRV missing from Lightwave's device list is no longer removed from HomeKit straight away. It's kept, with its room and automations, until it has been missing from at least 3 checks over 24 hours. If Lightwave returns no TRVs at all, nothing is removed. (Thanks to @bwp91 for the suggestion.)
+- The device list is re-read every hour, so newly paired TRVs and name changes appear without restarting Homebridge.
+- Added the Verified by Homebridge badge to the README.
+
 ## 1.2.3
 
 - Adds a PayPal donation link (shown as the donate button in the Homebridge UI and in the README).
